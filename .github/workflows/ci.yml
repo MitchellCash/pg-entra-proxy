@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run unit tests
+        run: dotnet test tests/PgEntra.UnitTests --no-build --configuration Release
+
+      - name: Publish native AOT
+        run: >-
+          dotnet publish src/PgEntra/PgEntra.csproj
+          --use-current-runtime
+          --output "${{ github.workspace }}/artifacts/publish"
+          --configuration Release
+
+      - name: Run integration tests
+        env:
+          PGENTRA_EXECUTABLE: ${{ github.workspace }}/artifacts/publish/${{ runner.os == 'Windows' && 'pgentra.exe' || 'pgentra' }}
+        run: dotnet test tests/PgEntra.IntegrationTests --no-build --configuration Release
