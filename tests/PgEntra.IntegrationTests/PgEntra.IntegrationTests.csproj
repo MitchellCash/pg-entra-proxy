@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Build pgentra before the tests, but treat it as a black box: the tests launch it as a process. -->
+    <ProjectReference Include="..\..\src\PgEntra\PgEntra.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where the referenced build puts pgentra.dll (the default bin/ layout); its apphost sits beside it. -->
+    <AssemblyMetadata Include="PgEntraAssemblyPath" Value="$(MSBuildThisFileDirectory)../../src/PgEntra/bin/$(Configuration)/$(TargetFramework)/pgentra.dll" />
+  </ItemGroup>
+
+</Project>

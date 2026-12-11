@@ -3,6 +3,7 @@
     <Project Path="src/PgEntra/PgEntra.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PgEntra.IntegrationTests/PgEntra.IntegrationTests.csproj" />
     <Project Path="tests/PgEntra.UnitTests/PgEntra.UnitTests.csproj" />
   </Folder>
 </Solution>
